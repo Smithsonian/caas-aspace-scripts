@@ -19,7 +19,7 @@ def setUpModule():
     env_file = find_dotenv('.env.dev')
     load_dotenv(env_file)
     global local_aspace
-    local_aspace = ASpaceAPI(os.getenv('as_api'), os.getenv('as_un'), os.getenv('as_pw'))
+    local_aspace = ASpaceAPI(os.getenv('as_api_local'), os.getenv('as_un_local'), os.getenv('as_pw_local'))
     global test_dbconnection
     test_dbconnection = ASpaceDatabase(os.getenv('db_un'), os.getenv('db_pw'), os.getenv('db_host'), os.getenv('db_name'),
                                    int(os.getenv('db_port')))
@@ -35,7 +35,7 @@ class TestArchivesSpaceClass(unittest.TestCase):
     def test_bad_connection(self):
         """Tests that a bad connection to the ArchivesSpace API raises an ASnakeAuthError"""
         with self.assertRaises(ASnakeAuthError):
-            ASpaceAPI(os.getenv('as_api'), "bad_user", "bad_password")
+            ASpaceAPI(os.getenv('as_api_local'), "bad_user", "bad_password")
 
     @vcr.use_cassette
     def test_get_repoinfo(self):

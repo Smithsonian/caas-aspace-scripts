@@ -19,7 +19,7 @@ def setUpModule():
     env_file = find_dotenv('.env.dev')
     load_dotenv(env_file)
     global local_aspace
-    local_aspace = ASpaceAPI(os.getenv('as_api'), os.getenv('as_un'), os.getenv('as_pw'))
+    local_aspace = ASpaceAPI(os.getenv('as_api_local'), os.getenv('as_un_local'), os.getenv('as_pw_local'))
     global test_dbconnection
     test_dbconnection = ASpaceDatabase(os.getenv('db_un'), os.getenv('db_pw'), os.getenv('db_host'), os.getenv('db_name'),
                                    int(os.getenv('db_port')))
@@ -35,7 +35,7 @@ class TestArchivesSpaceClass(unittest.TestCase):
     def test_bad_connection(self):
         """Tests that a bad connection to the ArchivesSpace API raises an ASnakeAuthError"""
         with self.assertRaises(ASnakeAuthError):
-            ASpaceAPI(os.getenv('as_api'), "bad_user", "bad_password")
+            ASpaceAPI(os.getenv('as_api_local'), "bad_user", "bad_password")
 
     @vcr.use_cassette
     def test_get_repoinfo(self):
@@ -281,7 +281,7 @@ class TestArchivesSpaceClass(unittest.TestCase):
             test_response = local_aspace.delete_object(test_delete)
 
         self.assertTrue(
-            r"""delete_object() - Delete failed due to following error: {'error': {'repo_id': ['Failed validation -- The Repository must exist']}}""" in f.getvalue())
+            r"""delete_object() - Delete /repositories/1000000/resources/915534548632131 failed due to following error: {'error': {'repo_id': ['Failed validation -- The Repository must exist']}}""" in f.getvalue())
         self.assertIsNone(test_response)
 
 
@@ -422,7 +422,7 @@ class TestWriteToFile(unittest.TestCase):
         with contextlib.redirect_stdout(f):
             write_to_file(test_filepath, {'new': 'data'})
             print(f.getvalue())
-        self.assertTrue(r"""write_to_file() - Unable to open or access jsonl file: [Errno 2] No such file or directory: '../test_data/test_bad_filepath$&@.jID(#*&^%'""" in f.getvalue())
+        self.assertTrue(r"""write_to_file() - Unable to open or access jsonl file: [Errno 2] No such file or directory: '..\\test_data\\test_bad_filepath$&@.jID(#*&^%'""" in f.getvalue())
 
 class TestWriteToXmlFile(unittest.TestCase):
 

@@ -186,7 +186,7 @@ class ASpaceAPI:
         """
         delete_message = self.aspace_client.delete(f'{object_uri}').json()
         if 'error' in delete_message:
-            record_error(f'delete_object() - Delete failed due to following error: {object_uri}',
+            record_error(f'delete_object() - Delete {object_uri} failed due to following error',
                          delete_message)
             return None
         else:

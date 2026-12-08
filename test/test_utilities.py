@@ -422,7 +422,7 @@ class TestWriteToFile(unittest.TestCase):
         with contextlib.redirect_stdout(f):
             write_to_file(test_filepath, {'new': 'data'})
             print(f.getvalue())
-        self.assertTrue(r"""write_to_file() - Unable to open or access jsonl file: [Errno 2] No such file or directory: '../test_data/test_bad_filepath$&@.jID(#*&^%'""" in f.getvalue())
+        self.assertTrue(r"""write_to_file() - Unable to open or access jsonl file: [Errno 2] No such file or directory: '..\\test_data\\test_bad_filepath$&@.jID(#*&^%'""" in f.getvalue())
 
 class TestWriteToXmlFile(unittest.TestCase):
 

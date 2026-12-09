@@ -1,5 +1,6 @@
 # TODO: fill out description here
 import argparse
+import csv
 import os
 import sys
 from pathlib import Path
@@ -8,7 +9,7 @@ from dotenv import find_dotenv, load_dotenv
 from loguru import logger
 
 sys.path.append(os.path.dirname('python_scripts'))  # Needed to import functions from utilities.py
-from python_scripts.utilities import ASpaceDatabase, read_csv, record_error, write_to_file
+from python_scripts.utilities import ASpaceDatabase, read_csv, record_error
 
 # Find  and load environment-specific .env file
 env_file = find_dotenv(f'.env.{os.getenv("ENV", "dev")}')
@@ -75,6 +76,7 @@ def main(csv_path, uri_path, record_type, dry_run=False):
         os.getenv("db_name"),
         os.getenv("db_port"),
     )
+    uris = []
     if record_type == "digital_object":
         id_column = "digital_object_id"
     elif record_type == "archival_object":
@@ -82,11 +84,9 @@ def main(csv_path, uri_path, record_type, dry_run=False):
     elif record_type == "resource":
         id_column = "ead_id"
     else:
-        print("ERROR: invalid record type")
         record_error("ERROR: invalid record type", record_type)
         raise ValueError
     for identifier in read_csv(csv_path):
-        # print(identifier["ID"])
         get_uris = ('SELECT '
                     f'CONCAT("repositories/", obj.repo_id, "/{record_type}s/", obj.id) '
                     'FROM '
@@ -95,9 +95,18 @@ def main(csv_path, uri_path, record_type, dry_run=False):
                     f'obj.{id_column} = "{identifier["ID"]}"')
         sql_results = as_database.query_database(get_uris)
         if sql_results:
-            print(sql_results[0][0])
+            uris.append([sql_results[0][0]])
         else:
             print(f'ERROR - {identifier["ID"]} not found')
+            record_error(f'ERROR - {identifier["ID"]} not found', identifier["ID"])
+    # print(uris)
+    if dry_run:
+        print(f'The following URIs were found: {uris}')
+    else:
+        with open(uri_path, mode="w", encoding="utf-8", newline="") as csvwrite:
+            writer = csv.writer(csvwrite)
+            writer.writerow(['uri'])
+            writer.writerows(uris)
 
 
 # TODO: UPDATE - Call with `python delete_objects.py <csv_filpath>.csv <jsonl_filepath>.jsonl`

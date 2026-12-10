@@ -35,7 +35,7 @@ class TestArchivesSpaceClass(unittest.TestCase):
     def test_bad_connection(self):
         """Tests that a bad connection to the ArchivesSpace API raises an ASnakeAuthError"""
         with self.assertRaises(ASnakeAuthError):
-            ASpaceAPI(os.getenv('as_api_local'), "bad_user", "bad_password")
+            ASpaceAPI(os.getenv('as_api'), "bad_user", "bad_password")
 
     @vcr.use_cassette
     def test_get_repoinfo(self):

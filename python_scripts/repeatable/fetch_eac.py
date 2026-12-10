@@ -19,6 +19,7 @@ from python_scripts.utilities import (
 )
 
 logger.remove()
+print(__file__.rsplit('/',1))
 log_name = __file__.rsplit('/',1)[1].replace('.py', '')+'_{time:YYYY-MM-DDTHH:MM:SS}'
 log_path = Path(f'./logs/{log_name}.log')
 logger.add(str(log_path), format="{time}-{level}: {message}")
@@ -43,12 +44,13 @@ def get_eac(local_aspace, row):
     agent_json = ''
     try:
         agent_json = json.loads(agent_xml)
-        if agent_json:
-            record_error(f"get() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", agent_json)
-        else:
-            return agent_xml
+        return agent_xml
     except json.JSONDecodeError as error:
         record_error(f"get_ead() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", error)
+    finally:
+        if agent_json:
+            record_error(f"get() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", agent_json)
+
 
 def make_or_create_file_path(output_dir, row):
     file_path = os.path.join(output_dir, f"{row['agent_type']}_{row['agent_id']}.xml")

@@ -1,4 +1,8 @@
-# TODO: fill out description here
+# This script takes a CSV of object identifiers (ref_ids (archival_objects), digital_object_ids (digital_objects),
+# ids (for resources)), a path to the output CSV for storing fetched URIs, object type (archival_object,
+# digital_object, resource), and a path to a log folder/directory as inputs. It then does an SQL query searching for
+# the matching object on the identifier provided, returning the result (first result), adds to a list and writes
+# the list to the output CSV.
 import argparse
 import csv
 import os
@@ -19,7 +23,7 @@ def parseArguments():
     """Parses the arguments fed to the script from the terminal or within a run configuration"""
     parser = argparse.ArgumentParser()
 
-    parser.add_argument("csvPath", help="path to CSV input file", type=str)
+    parser.add_argument("idPath", help="path to CSV input file containing IDs", type=str)
     parser.add_argument("uriPath", help="path to the CSV storing URIs for objects", type=str)
     parser.add_argument("recordType", help="digital_object, archival_object, or resource", type=str)
     parser.add_argument("logFolder", help="path to the log folder for storing log files", type=str)
@@ -54,17 +58,20 @@ def retrieve_object_json(object_uri, local_aspace):
         return object_json
 
 
-def main(csv_path, uri_path, record_type, dry_run=False):
+def main(id_path, uri_path, record_type, dry_run=False):
     """
-    This script takes a CSV of URIs and object type as inputs, grabs all the objects' JSON data using the API, saves
-    them to a jsonL file using the jsonl_path input, and then deletes them in ArchivesSpace.
+    This script takes a CSV of object identifiers (ref_ids (archival_objects), digital_object_ids (digital_objects),
+    ids (for resources)), a path to the output CSV for storing fetched URIs, object type (archival_object,
+    digital_object, resource), and a path to a log folder/directory as inputs. It then does an SQL query searching for
+    the matching object on the identifier provided, returning the result (first result), adds to a list and writes
+    the list to the output CSV.
 
     The CSV should have the following data structure:
-    - Column 1 header = uri
-    - Column 1 rows = /locations/#######
+    - Column 1 header = id
+    - Column 1 rows = /repositories/repo_id/object/#######
 
     Args:
-        csv_path (str): filepath of the CSV file with the object IDs (refIDs, EADIDs, identifiers)
+        id_path (str): filepath of the CSV file with the object IDs (refIDs, EADIDs, identifiers)
         uri_path (str): filepath of the output CSV file for storing URIs
         record_type (str): archival_object, digital_object, or resource
         dry_run (bool): if True, it prints the changed object_json but does not post the changes to ASpace
@@ -86,7 +93,7 @@ def main(csv_path, uri_path, record_type, dry_run=False):
     else:
         record_error("ERROR: invalid record type", record_type)
         raise ValueError
-    for identifier in read_csv(csv_path):
+    for identifier in read_csv(id_path):
         get_uris = ('SELECT '
                     f'CONCAT("repositories/", obj.repo_id, "/{record_type}s/", obj.id) '
                     'FROM '
@@ -97,7 +104,6 @@ def main(csv_path, uri_path, record_type, dry_run=False):
         if sql_results:
             uris.append([sql_results[0][0]])
         else:
-            print(f'ERROR - {identifier["ID"]} not found')
             record_error(f'ERROR - {identifier["ID"]} not found', identifier["ID"])
     # print(uris)
     if dry_run:
@@ -109,7 +115,7 @@ def main(csv_path, uri_path, record_type, dry_run=False):
             writer.writerows(uris)
 
 
-# TODO: UPDATE - Call with `python delete_objects.py <csv_filpath>.csv <jsonl_filepath>.jsonl`
+# Call with `python get_uris.py <id_filpath>.csv <uri_filpath>.csv <recordType> <logFolder_path>`
 if __name__ == '__main__':
     args = parseArguments()
 
@@ -126,4 +132,4 @@ if __name__ == '__main__':
         print(str(arg) + ": " + str(args.__dict__[arg]))
 
     # Run function
-    main(csv_path=args.csvPath, uri_path=args.uriPath, record_type=args.recordType, dry_run=args.dry_run)
+    main(id_path=args.idPath, uri_path=args.uriPath, record_type=args.recordType, dry_run=args.dry_run)

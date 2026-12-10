@@ -42,7 +42,9 @@ def get_eac(local_aspace, row):
     agent_xml = local_aspace.aspace_client.get(f"/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml").text
     agent_json = ''
     try:
-        agent_json = json.loads(agent_xml)            
+        agent_json = json.loads(agent_xml)
+    except json.JSONDecodeError as error:
+        record_error(f"get_ead() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", error)
     finally:
         if agent_json:
             record_error(f"get() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", agent_json)

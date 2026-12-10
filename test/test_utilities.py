@@ -19,7 +19,7 @@ def setUpModule():
     env_file = find_dotenv('.env.dev')
     load_dotenv(env_file)
     global local_aspace
-    local_aspace = ASpaceAPI(os.getenv('as_api_local'), os.getenv('as_un_local'), os.getenv('as_pw_local'))
+    local_aspace = ASpaceAPI(os.getenv('as_api'), os.getenv('as_un'), os.getenv('as_pw'))
     global test_dbconnection
     test_dbconnection = ASpaceDatabase(os.getenv('db_un'), os.getenv('db_pw'), os.getenv('db_host'), os.getenv('db_name'),
                                    int(os.getenv('db_port')))
@@ -422,7 +422,7 @@ class TestWriteToFile(unittest.TestCase):
         with contextlib.redirect_stdout(f):
             write_to_file(test_filepath, {'new': 'data'})
             print(f.getvalue())
-        self.assertTrue(r"""write_to_file() - Unable to open or access jsonl file: [Errno 2] No such file or directory: '..\\test_data\\test_bad_filepath$&@.jID(#*&^%'""" in f.getvalue())
+        self.assertTrue(r"""write_to_file() - Unable to open or access jsonl file: [Errno 2] No such file or directory: '../test_data/test_bad_filepath$&@.jID(#*&^%'""" in f.getvalue())
 
 class TestWriteToXmlFile(unittest.TestCase):
 

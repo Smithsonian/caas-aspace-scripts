@@ -43,13 +43,12 @@ def get_eac(local_aspace, row):
     agent_json = ''
     try:
         agent_json = json.loads(agent_xml)
-    except json.JSONDecodeError as error:
-        record_error(f"get_ead() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", error)
-    finally:
         if agent_json:
             record_error(f"get() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", agent_json)
         else:
             return agent_xml
+    except json.JSONDecodeError as error:
+        record_error(f"get_ead() - Failed to retrieve '/repositories/{row['repo_id']}/archival_contexts/{row['agent_type']}/{row['agent_id']}.xml' due to following error: ", error)
 
 def make_or_create_file_path(output_dir, row):
     file_path = os.path.join(output_dir, f"{row['agent_type']}_{row['agent_id']}.xml")

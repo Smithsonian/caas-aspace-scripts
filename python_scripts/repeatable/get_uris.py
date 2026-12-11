@@ -113,9 +113,10 @@ def main(id_path, uri_path, record_type, dry_run=False):
             writer = csv.writer(csvwrite)
             writer.writerow(['uri'])
             writer.writerows(uris)
+            csvwrite.close()
 
 
-# Call with `python get_uris.py <id_filpath>.csv <uri_filpath>.csv <recordType> <logFolder_path>`
+# Call with `python get_uris.py <id_filpath>.csv <uri_filpath>.csv <recordType> <logFolder_path> <--dry_run>`
 if __name__ == '__main__':
     args = parseArguments()
 

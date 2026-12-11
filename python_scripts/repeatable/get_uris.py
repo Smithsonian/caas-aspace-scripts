@@ -46,8 +46,8 @@ def retrieve_object_json(object_uri, local_aspace):
     try:
         uri_parts = object_uri['uri'].split('/')
         object_type, object_id = uri_parts[-2], uri_parts[-1]
-    except IndexError as spliterror:
-        record_error('retrieve_object_json() - Failed to split URI', spliterror)
+    except IndexError as split_error:
+        record_error('retrieve_object_json() - Failed to split URI', split_error)
         return None
     else:
         if "repositories" in uri_parts:
@@ -71,7 +71,7 @@ def main(id_path, uri_path, record_type, dry_run=False):
     - Column 1 rows = /repositories/repo_id/object/#######
 
     Args:
-        id_path (str): filepath of the CSV file with the object IDs (refIDs, EADIDs, identifiers)
+        id_path (str): filepath of the CSV file with the object IDs (refIDs, EAD_IDs, identifiers)
         uri_path (str): filepath of the output CSV file for storing URIs
         record_type (str): archival_object, digital_object, or resource
         dry_run (bool): if True, it prints the changed object_json but does not post the changes to ASpace
@@ -109,14 +109,14 @@ def main(id_path, uri_path, record_type, dry_run=False):
     if dry_run:
         print(f'The following URIs were found: {uris}')
     else:
-        with open(uri_path, mode="w", encoding="utf-8", newline="") as csvwrite:
-            writer = csv.writer(csvwrite)
+        with open(uri_path, mode="w", encoding="utf-8", newline="") as csv_write:
+            writer = csv.writer(csv_write)
             writer.writerow(['uri'])
             writer.writerows(uris)
-            csvwrite.close()
+            csv_write.close()
 
 
-# Call with `python get_uris.py <id_filpath>.csv <uri_filpath>.csv <recordType> <logFolder_path> <--dry_run>`
+# Call with `python get_uris.py <id_filepath>.csv <uri_filepath>.csv <recordType> <logFolder_path> <--dry_run>`
 if __name__ == '__main__':
     args = parseArguments()
 

@@ -99,12 +99,12 @@ def main(id_path, uri_path, record_type, dry_run=False):
                     'FROM '
                     f'{record_type} AS obj '
                     f'WHERE '
-                    f'obj.{id_column} = "{identifier["ID"]}"')
+                    f'obj.{id_column} = "{identifier["id"]}"')
         sql_results = as_database.query_database(get_uris)
         if sql_results:
             uris.append([sql_results[0][0]])
         else:
-            record_error(f'ERROR - {identifier["ID"]} not found', identifier["ID"])
+            record_error(f'ERROR - {identifier["id"]} not found', identifier["id"])
     # print(uris)
     if dry_run:
         print(f'The following URIs were found: {uris}')
